@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CryptoPulse Pro — Arah harga mau ke mana?</title>
+<meta name="description" content="Panel live skor kecenderungan arah BTC, ETH, dan SOL dari data pasar publik. Bukan jaminan naik/turun.">
+<style>
+:root{--bg:#070b16;--card:rgba(255,255,255,.055);--line:rgba(255,255,255,.12);--txt:#eef2ff;--mut:#9aa7c7;--cyan:#22d3ee;--vio:#a78bfa;--grn:#34d399;--red:#fb7185;--yel:#fbbf24}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--txt);background:radial-gradient(900px 500px at 15% -10%,rgba(34,211,238,.25),transparent 60%),radial-gradient(900px 500px at 90% 0,rgba(167,139,250,.28),transparent 60%),var(--bg);min-height:100vh}
+.wrap{max-width:1120px;margin:0 auto;padding:20px 14px 44px}
+header{text-align:center;padding:18px 0 8px}
+h1{margin:0;font-size:clamp(34px,7vw,58px);letter-spacing:-.03em}
+h1 .pro{background:linear-gradient(90deg,var(--cyan),var(--vio),#f472b6);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--mut);margin:6px 0 4px}
+.credit{display:inline-flex;gap:6px;align-items:center;color:var(--mut);text-decoration:none;font-size:13px;margin-top:4px}
+.credit svg{width:16px;height:16px;fill:currentColor}.credit:hover{color:#fff}
+.coins{display:flex;gap:8px;justify-content:center;margin:16px 0;flex-wrap:wrap}
+button{cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--txt);border-radius:999px;padding:9px 18px;font-weight:700}
+button.on{background:linear-gradient(90deg,rgba(34,211,238,.35),rgba(167,139,250,.35));border-color:var(--cyan)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;backdrop-filter:blur(8px)}
+.card h2{margin:0 0 10px;font-size:15px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut)}
+.big{font-size:clamp(28px,5vw,42px);font-weight:800;letter-spacing:-.02em}
+.mut{color:var(--mut);font-size:13px}.up{color:var(--grn)}.dn{color:var(--red)}.warn{color:var(--yel)}
+.gauge{height:14px;border-radius:999px;background:linear-gradient(90deg,var(--red),#475569 50%,var(--grn));position:relative;margin:14px 0 6px}
+.gauge i{position:absolute;top:-4px;width:4px;height:22px;background:#fff;border-radius:2px;transform:translateX(-50%);transition:left .6s}
+.horizons{display:grid;grid-template-columns:repeat(auto-fit,minmax(86px,1fr));gap:8px}
+.hz{border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.hz b{display:block;font-size:20px}.hz span{color:var(--mut);font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:7px 4px;border-bottom:1px solid var(--line);text-align:left}td:last-child,th:last-child{text-align:right}
+input{width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--txt);margin:4px 0 10px}
+label{font-size:13px;color:var(--mut)}
+.verdict{font-size:20px;font-weight:800;padding:12px;border-radius:12px;text-align:center;border:1px solid var(--line)}
+canvas{width:100%;height:150px;display:block}
+footer{text-align:center;color:var(--mut);font-size:13px;margin-top:22px;line-height:1.6}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}.kv span:first-child{color:var(--mut)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>CryptoPulse <span class="pro">Pro</span></h1>
+  <p class="sub">Arah harga mau ke mana? Skor kecenderungan live BTC · ETH · SOL</p>
+  <a class="credit" href="https://github.com/dwiky22" target="_blank" rel="noopener" aria-label="GitHub dwiky22">
+    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+    by dwiky22
+  </a>
+  <div class="coins" id="coins">
+    <button data-coin="BTC" class="on">BTC</button>
+    <button data-coin="ETH">ETH</button>
+    <button data-coin="SOL">SOL</button>
+    <button id="refresh">↻ Perbarui</button>
+  </div>
+  <p class="mut" id="updated">Memuat data live…</p>
+</header>
+
+<section class="grid">
+  <div class="card">
+    <h2 id="priceTitle">Harga BTC live</h2>
+    <div class="big" id="price">—</div>
+    <div class="mut" id="priceIdr">—</div>
+    <div id="change24">—</div>
+    <canvas id="chart" width="640" height="150" aria-label="Grafik mini 15 menit"></canvas>
+    <p class="mut">Sumber harga: Binance (data-api.binance.vision) · IDR: CoinGecko</p>
+  </div>
+  <div class="card">
+    <h2>Skor arah gabungan (acuan 1 jam)</h2>
+    <div class="big" id="score">—</div>
+    <div class="gauge"><i id="needle" style="left:50%"></i></div>
+    <div class="mut">−100 cenderung turun kuat · 0 netral · +100 cenderung naik kuat</div>
+    <p id="why">Menghitung komponen…</p>
+    <p class="mut">Skor adalah rangkuman kecenderungan data, <b>bukan jaminan</b> harga naik/turun. Horizon detik sangat berisik.</p>
+  </div>
+</section>
+
+<section class="card" style="margin-top:12px">
+  <h2>Skor per horizon</h2>
+  <div class="horizons" id="horizons"></div>
+</section>
+
+<section class="grid" style="margin-top:12px">
+  <div class="card">
+    <h2>Rencana trade (berbasis data)</h2>
+    <label>Modal (USD)<input id="capital" type="number" value="1000" min="0"></label>
+    <label>Risiko per trade (%)<input id="riskpct" type="number" value="1" min="0" step="0.1"></label>
+    <div class="verdict" id="verdict">—</div>
+    <div id="plan"></div>
+    <p class="mut">Rencana berbasis ATR + support/resistance. Bukan nasihat keuangan, bukan jaminan profit.</p>
+  </div>
+  <div class="card">
+    <h2>Komponen &amp; sumber live</h2>
+    <table><thead><tr><th>Komponen</th><th>Nilai</th><th>Skor</th></tr></thead><tbody id="components"></tbody></table>
+    <p class="mut">Sumber yang gagal tampil “tidak tersedia”, tidak dikarang.</p>
+  </div>
+</section>
+
+<footer>
+  Data publik: Binance, OKX, CoinGecko, Deribit, DefiLlama, Alternative.me Fear &amp; Greed.<br>
+  Update otomatis tiap 20 detik. Skor = kecenderungan, bukan kepastian. Kelola risiko, jangan FOMO.
+</footer>
+</div>
+
+<script>
+"use strict";
+const COINS={BTC:{sym:"BTCUSDT",gecko:"bitcoin",okx:"BTC",deribit:"BTC"},ETH:{sym:"ETHUSDT",gecko:"ethereum",okx:"ETH",deribit:"ETH"},SOL:{sym:"SOLUSDT",gecko:"solana",okx:"SOL",deribit:null}};
+let coin="BTC", last=null, timer=null;
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const fmtUSD=v=>v==null||!isFinite(v)?"—":"$"+v.toLocaleString("en-US",{maximumFractionDigits:v<10?4:2});
+const fmtIDR=v=>v==null||!isFinite(v)?"—":"Rp"+Math.round(v).toLocaleString("id-ID");
+async function jget(url){const r=await fetch(url);if(!r.ok)throw new Error(r.status);return r.json();}
+function ema(a,p){const k=2/(p+1);let e=a[0];for(const v of a)e=v*k+e*(1-k);return e;}
+function rsi(closes,p=14){if(closes.length<=p)return null;let g=0,l=0;for(let i=closes.length-p;i<closes.length;i++){const d=closes[i]-closes[i-1];if(d>0)g+=d;else l-=d;}if(l===0)return 100;return 100-100/(1+g/l);}
+function atr(kl,p=14){const trs=[];for(let i=1;i<kl.length;i++){const h=+kl[i][2],l=+kl[i][3],pc=+kl[i-1][4];trs.push(Math.max(h-l,Math.abs(h-pc),Math.abs(l-pc)));}const s=trs.slice(-p);return s.reduce((a,b)=>a+b,0)/s.length;}
+function momScore(kl,lookback,scale){if(!kl||kl.length<=lookback)return null;const c=kl.map(k=>+k[4]);const ch=(c[c.length-1]/c[c.length-1-lookback]-1)*100;return{score:clamp(ch*scale,-100,100),label:(ch>=0?"+":"")+ch.toFixed(2)+"%"};}
+
+async function load(){
+  const c=COINS[coin];$("updated").textContent="Memperbarui "+coin+"…";
+  const jobs={
+    ticker:jget("https://data-api.binance.vision/api/v3/ticker/24hr?symbol="+c.sym),
+    gecko:jget("https://api.coingecko.com/api/v3/simple/price?ids="+c.gecko+"&vs_currencies=usd,idr&include_24hr_change=true"),
+    k1:jget("https://data-api.binance.vision/api/v3/klines?symbol="+c.sym+"&interval=1m&limit=120"),
+    k5:jget("https://data-api.binance.vision/api/v3/klines?symbol="+c.sym+"&interval=5m&limit=120"),
+    k15:jget("https://data-api.binance.vision/api/v3/klines?symbol="+c.sym+"&interval=15m&limit=160"),
+    k1h:jget("https://data-api.binance.vision/api/v3/klines?symbol="+c.sym+"&interval=1h&limit=160"),
+    k4h:jget("https://data-api.binance.vision/api/v3/klines?symbol="+c.sym+"&interval=4h&limit=120"),
+    k1d:jget("https://data-api.binance.vision/api/v3/klines?symbol="+c.sym+"&interval=1d&limit=120"),
+    depth:jget("https://data-api.binance.vision/api/v3/depth?symbol="+c.sym+"&limit=100"),
+    fng:jget("https://api.alternative.me/fng/?limit=1"),
+    funding:jget("https://www.okx.com/api/v5/public/funding-rate?instId="+c.okx+"-USDT-SWAP"),
+    oi:jget("https://www.okx.com/api/v5/public/open-interest?instType=SWAP&instId="+c.okx+"-USDT-SWAP"),
+    ls:jget("https://www.okx.com/api/v5/rubik/stat/contracts/long-short-account-ratio?ccy="+c.okx+"&period=5m"),
+    global:jget("https://api.coingecko.com/api/v3/global"),
+    stable:jget("https://stablecoins.llama.fi/stablecoins?includePrices=false")
+  };
+  if(c.deribit){const now=Date.now();jobs.dvol=jget("https://www.deribit.com/api/v2/public/get_volatility_index_data?currency="+c.deribit+"&resolution=3600&start_timestamp="+(now-864e5)+"&end_timestamp="+now);}
+  const keys=Object.keys(jobs),res=await Promise.allSettled(keys.map(k=>jobs[k]));
+  const d={};keys.forEach((k,i)=>d[k]=res[i].status==="fulfilled"?res[i].value:null);
+  render(d);
+}
+function render(d){
+  const c=COINS[coin];
+  const price=d.ticker?+d.ticker.lastPrice:(d.gecko?d.gecko[c.gecko].usd:null);
+  const ch24=d.ticker?+d.ticker.priceChangePercent:(d.gecko?d.gecko[c.gecko].usd_24h_change:null);
+  $("priceTitle").textContent="Harga "+coin+" live";
+  $("price").textContent=fmtUSD(price);
+  $("priceIdr").textContent=d.gecko?fmtIDR(d.gecko[c.gecko].idr):"IDR tidak tersedia";
+  $("change24").innerHTML=ch24==null?"24 jam: tidak tersedia":'24 jam: <b class="'+(ch24>=0?"up":"dn")+'">'+(ch24>=0?"+":"")+ch24.toFixed(2)+"%</b>";
+  drawChart(d.k15);
+  const comp=[];
+  const add=(name,val,score)=>comp.push({name,val:val==null?"tidak tersedia":val,score:score==null?null:Math.round(clamp(score,-100,100))});
+  const m1=momScore(d.k1,5,120),m5=momScore(d.k5,6,60),m15=momScore(d.k15,8,35),m1h=momScore(d.k1h,6,22),m4h=momScore(d.k4h,6,12),m1d=momScore(d.k1d,7,7);
+  add("Momentum 1m (5m)",m1&&m1.label,m1&&m1.score);
+  add("Momentum 5m (30m)",m5&&m5.label,m5&&m5.score);
+  add("Momentum 15m (2j)",m15&&m15.label,m15&&m15.score);
+  add("Momentum 1j (6j)",m1h&&m1h.label,m1h&&m1h.score);
+  add("Momentum 4j (24j)",m4h&&m4h.label,m4h&&m4h.score);
+  add("Momentum 1h (7h)",m1d&&m1d.label,m1d&&m1d.score);
+  let emaS=null,rsiS=null,takerS=null,volS=null;
+  if(d.k15&&d.k15.length>60){const cl=d.k15.map(k=>+k[4]);const e20=ema(cl.slice(-60),20),e50=ema(cl,50);emaS=clamp((e20/e50-1)*4000,-100,100);add("EMA20 vs EMA50 (15m)",((e20/e50-1)*100).toFixed(2)+"%",emaS);
+    const r=rsi(cl);rsiS=r==null?null:clamp((r-50)*2.2,-100,100);add("RSI14 (15m)",r==null?null:r.toFixed(1),rsiS);
+    const recent=d.k15.slice(-12),vol=recent.reduce((a,k)=>a+ +k[5],0),tb=recent.reduce((a,k)=>a+ +k[9],0);
+    takerS=vol?clamp((tb/vol-.5)*320,-100,100):null;add("Taker buy ratio (3j)",vol?(tb/vol*100).toFixed(1)+"% beli":null,takerS);
+    const vNow=d.k15.slice(-4).reduce((a,k)=>a+ +k[5],0)/4,vOld=d.k15.slice(-28,-4).reduce((a,k)=>a+ +k[5],0)/24;
+    volS=clamp((vNow/vOld-1)*60,-100,100)*(m15&&m15.score<0?-1:1);add("Volume vs rata-rata",(vNow/vOld).toFixed(2)+"×",volS);}
+  else{add("EMA/RSI/taker/volume",null,null);}
+  let bookS=null;
+  if(d.depth){const bid=d.depth.bids.reduce((a,x)=>a+ +x[0]* +x[1],0),ask=d.depth.asks.reduce((a,x)=>a+ +x[0]* +x[1],0);bookS=clamp((bid-ask)/(bid+ask)*160,-100,100);add("Order book imbalance","bid "+(bid/(bid+ask)*100).toFixed(1)+"%",bookS);}
+  else add("Order book imbalance",null,null);
+  let fngS=null;
+  if(d.fng&&d.fng.data&&d.fng.data[0]){const v=+d.fng.data[0].value;fngS=clamp((v-50)*1.4,-100,100);add("Fear & Greed",v+" ("+d.fng.data[0].value_classification+")",fngS);}
+  else add("Fear & Greed",null,null);
+  let fundS=null;
+  if(d.funding&&d.funding.data&&d.funding.data[0]){const f=+d.funding.data[0].fundingRate*100;fundS=clamp(-f*900,-100,100);add("Funding OKX (kontrarian)",f.toFixed(4)+"%/8j",fundS);}
+  else add("Funding OKX",null,null);
+  if(d.oi&&d.oi.data&&d.oi.data[0])add("Open interest OKX",fmtUSD(+d.oi.data[0].oiUsd),null);else add("Open interest OKX",null,null);
+  let lsS=null;
+  if(d.ls&&d.ls.data&&d.ls.data[0]){const v=+d.ls.data[0][1];lsS=clamp(-(v-1)*45,-100,100);add("Long/short ratio OKX (kontrarian)",v.toFixed(2),lsS);}
+  else add("Long/short ratio OKX",null,null);
+  let domS=null;
+  if(d.global&&d.global.data){const dom=d.global.data.market_cap_percentage.btc;domS=coin==="BTC"?clamp((dom-50)*4,-100,100):clamp(-(dom-50)*4,-100,100);add("Dominasi BTC",dom.toFixed(1)+"%",domS);}
+  else add("Dominasi BTC",null,null);
+  let stabS=null;
+  if(d.stable&&d.stable.peggedAssets){let now=0,week=0;for(const a of d.stable.peggedAssets){now+=(a.circulating&&a.circulating.peggedUSD)||0;week+=(a.circulatingPrevWeek&&a.circulatingPrevWeek.peggedUSD)||0;}const ch=week?(now/week-1)*100:0;stabS=clamp(ch*45,-100,100);add("Stablecoin beredar (7h)",(ch>=0?"+":"")+ch.toFixed(2)+"%",stabS);}
+  else add("Stablecoin beredar",null,null);
+  if(d.dvol&&d.dvol.result&&d.dvol.result.data&&d.dvol.result.data.length){const arr=d.dvol.result.data,lastV=arr[arr.length-1][4];add("DVOL Deribit",lastV.toFixed(1),clamp(-(lastV-60)*1.2,-100,100));}
+  else add("DVOL Deribit",c.deribit?null:"tidak ada opsi "+coin+" di Deribit",null);
+
+  const S=x=>x&&x.score!=null?x.score:null;
+  const mix=pairs=>{let w=0,s=0;for(const[v,wt]of pairs){if(v!=null&&isFinite(v)){s+=v*wt;w+=wt;}}return w?Math.round(s/w):null;};
+  const horizons=[
+    ["15 dtk",mix([[S(m1),.55],[bookS,.3],[takerS,.15]])],
+    ["1 mnt",mix([[S(m1),.5],[bookS,.25],[takerS,.25]])],
+    ["2 mnt",mix([[S(m1),.45],[S(m5),.25],[bookS,.15],[takerS,.15]])],
+    ["5 mnt",mix([[S(m5),.45],[S(m1),.2],[takerS,.2],[bookS,.15]])],
+    ["15 mnt",mix([[S(m5),.35],[S(m15),.3],[emaS,.15],[takerS,.2]])],
+    ["30 mnt",mix([[S(m15),.4],[S(m5),.2],[emaS,.2],[rsiS,.2]])],
+    ["1 jam",mix([[S(m15),.3],[S(m1h),.3],[emaS,.15],[takerS,.1],[fundS,.075],[lsS,.075]])],
+    ["2 jam",mix([[S(m1h),.4],[S(m15),.25],[emaS,.15],[fngS,.1],[fundS,.1]])],
+    ["3 jam",mix([[S(m1h),.45],[S(m4h),.25],[emaS,.1],[fngS,.1],[lsS,.1]])],
+    ["6 jam",mix([[S(m4h),.4],[S(m1h),.3],[fngS,.15],[stabS,.15]])],
+    ["12 jam",mix([[S(m4h),.45],[S(m1d),.25],[fngS,.15],[domS,.15]])],
+    ["24 jam",mix([[S(m1d),.45],[S(m4h),.25],[fngS,.1],[stabS,.1],[domS,.1]])]
+  ];
+  $("horizons").innerHTML=horizons.map(([h,v])=>'<div class="hz"><span>'+h+'</span><b class="'+(v==null?"":v>=0?"up":"dn")+'">'+(v==null?"—":(v>0?"+":"")+v)+'</b><span>'+(v==null?"tidak tersedia":v>=25?"cenderung naik":v<=-25?"cenderung turun":"netral")+'</span></div>').join("");
+  const main=horizons[6][1];
+  $("score").innerHTML=main==null?"—":'<span class="'+(main>=0?"up":"dn")+'">'+(main>0?"+":"")+main+'</span>';
+  $("needle").style.left=(main==null?50:(main+100)/2)+"%";
+  const scored=comp.filter(x=>x.score!=null).sort((a,b)=>Math.abs(b.score)-Math.abs(a.score));
+  $("why").textContent=scored.length?("Pendorong terbesar: "+scored.slice(0,3).map(x=>x.name+" "+(x.score>0?"+":"")+x.score).join(" · ")):"Komponen tidak tersedia saat ini.";
+  $("components").innerHTML=comp.map(x=>"<tr><td>"+x.name+"</td><td>"+x.val+"</td><td>"+(x.score==null?"—":'<b class="'+(x.score>=0?"up":"dn")+'">'+(x.score>0?"+":"")+x.score+"</b>")+"</td></tr>").join("");
+  last={price,main,d};
+  plan();
+  $("updated").textContent="Live · diperbarui "+new Date().toLocaleTimeString("id-ID")+" WIB · otomatis tiap 20 detik";
+}
+function drawChart(kl){
+  const cv=$("chart"),ctx=cv.getContext("2d");ctx.clearRect(0,0,cv.width,cv.height);
+  if(!kl||kl.length<2){ctx.fillStyle="#9aa7c7";ctx.fillText("Grafik tidak tersedia",10,30);return;}
+  const cl=kl.map(k=>+k[4]),mn=Math.min(...cl),mx=Math.max(...cl),rg=(mx-mn)||1;
+  ctx.beginPath();cl.forEach((v,i)=>{const x=i/(cl.length-1)*cv.width,y=cv.height-8-((v-mn)/rg)*(cv.height-16);i?ctx.lineTo(x,y):ctx.moveTo(x,y);});
+  ctx.strokeStyle=cl[cl.length-1]>=cl[0]?"#34d399":"#fb7185";ctx.lineWidth=2.5;ctx.stroke();
+}
+function plan(){
+  if(!last||last.price==null){$("verdict").textContent="Data harga tidak tersedia";$("plan").innerHTML="";return;}
+  const{price,main,d}=last,cap=+$("capital").value||0,riskPct=+$("riskpct").value||0;
+  const a=d.k1h?atr(d.k1h):price*0.01;
+  const lows=d.k1h?d.k1h.slice(-48).map(k=>+k[3]):[price-a],highs=d.k1h?d.k1h.slice(-48).map(k=>+k[2]):[price+a];
+  const sup=Math.min(...lows),res=Math.max(...highs);
+  const long=main!=null&&main>0,dir=long?1:-1;
+  const entry=price,sl=long?Math.max(sup,price-1.5*a):Math.min(res,price+1.5*a);
+  const riskDist=Math.abs(entry-sl)||a,t1=entry+dir*1.5*riskDist,t2=entry+dir*2.5*riskDist;
+  const riskUsd=cap*riskPct/100,qty=riskDist?riskUsd/riskDist:0;
+  let verdict,cls;
+  if(main==null||Math.abs(main)<25){verdict="⛔ Jangan entry — skor lemah/netral";cls="warn";}
+  else if(Math.abs(main)<45){verdict="⚠ Hati-hati — skor sedang ("+(long?"long":"short")+")";cls="warn";}
+  else{verdict="✅ Layak dipertimbangkan — "+(long?"LONG":"SHORT")+" (skor "+main+")";cls=long?"up":"dn";}
+  $("verdict").innerHTML='<span class="'+cls+'">'+verdict+"</span>";
+  const rows=[["Arah rencana",long?"Long":"Short"],["Area entry",fmtUSD(entry*0.999)+" – "+fmtUSD(entry*1.001)],["Stop loss",fmtUSD(sl)],["Target 1 (1,5R)",fmtUSD(t1)],["Target 2 (2,5R)",fmtUSD(t2)],["Support 48j / Resistance 48j",fmtUSD(sup)+" / "+fmtUSD(res)],["ATR 1 jam",fmtUSD(a)],["Risiko per trade",fmtUSD(riskUsd)+" ("+riskPct+"% modal)"],["Ukuran posisi aman",qty.toFixed(6)+" "+coin+" ≈ "+fmtUSD(qty*price)]];
+  $("plan").innerHTML=rows.map(r=>'<div class="kv"><span>'+r[0]+"</span><b>"+r[1]+"</b></div>").join("");
+}
+document.querySelectorAll("#coins button[data-coin]").forEach(b=>b.onclick=()=>{coin=b.dataset.coin;document.querySelectorAll("#coins button[data-coin]").forEach(x=>x.classList.toggle("on",x===b));load();});
+$("refresh").onclick=load;
+$("capital").oninput=plan;$("riskpct").oninput=plan;
+load();timer=setInterval(load,20000);
+</script>
+</body>
+</html>
